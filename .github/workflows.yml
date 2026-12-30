@@ -1,0 +1,37 @@
+name: Build CommandLogger JAR
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip mod files
+        run: unzip -o CommandLogger-1.21.11-Fabric.zip -d mod_src
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.4'
+
+      - name: Build Mod JAR
+        working-directory: ./mod_src
+        run: gradle build --no-daemon
+
+      - name: Upload JAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CommandLogger-1.21.11-JAR
+          path: mod_src/build/libs/*.jar
+          
